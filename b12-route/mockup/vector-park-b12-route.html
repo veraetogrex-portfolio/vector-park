@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T68 VECTOR Park — B12: the way in from East Ramp, the drive to the ramp and the parking pass at Linden Garage</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole parking app from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#120E0C}
+  #stage .vp{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}   /* visible from frame one, no fade at the loop seam */
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}   /* the hand stays readable in a phone-sized reel */
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}   /* the response lives in the UI, no ring on the cursor */
+  /* the runner hovers with .li-hover, not :hover */
+  #stage .vp-nav-b.li-hover{background:rgba(255,248,240,.08);color:var(--ink)}
+  #stage :is(.vp-ghost,.vp-crumbs button).li-hover{border-color:rgba(255,196,130,.5);color:var(--ink)}
+  #stage .vp-btn.li-hover{filter:brightness(1.06)}
+  #stage .vp-tk-space.li-hover:not([aria-pressed="true"]){background:rgba(255,184,102,.12)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T68 VECTOR Park — B12 and the way in" data-url="veraetogrex-portfolio.github.io/vector-park/b12-route">
+  <section class="vp" aria-label="VECTOR Park" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vp').vp;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [820, 960], OUT_END = [1500, 190];   // the hand comes up from under the plan and leaves past the right edge: frame 0 and the last 18 frames have no cursor
+// three screens on the VECTOR grid: B12 at frame 88, Show approach at 194, Open parking pass at 335, B12 on the pass at 441, Back to garage at 547;
+// everything still from 635 (frame 652 = frame 0). The UI answers on the click (the press lands 70 ms before it). Camera keys live in _reels/T68/reel.json.
+const F = f => f * 1000 / 60;
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0, 5 ms early
+    s.cursor.set(...OUT_IN);
+    await s.until(t0, F(53));
+    await s.move(at('.vp-spotb', 6, -14), F(88) - F(53) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 88: B12 fills, the way in draws from East Ramp by frame 115
+    await s.until(t0, F(92));
+    await s.move(at('[data-approach]', 10, 3), F(194) - F(92) - 70, { arc: .1 });   // the hand leaves B12 at once (its number reads by frame 118), the camera pulls back while it goes down to Show approach
+    await s.click(null, { hold: 70 });                    // frame 194: Directions
+    await s.until(t0, F(204));
+    await s.move(at('[data-v="dir"] .vp-rampmark', 30, -30), F(266) - F(204), { arc: .08 });   // the hand rides down to the East Ramp mark while the street line draws to it (frames 219–267)
+    await s.move(at('[data-openpass]', 30, 2), F(335) - F(266) - 70, { arc: .06 });   // the entrance photo opens beside the mark as the hand leaves for the pass
+    await s.click(null, { hold: 70 });                    // frame 335: the parking pass
+    await s.move([560, 560], F(380) - F(335) - 70, { arc: .04 });
+    await s.move(at('[data-passspot]', -60, 10), F(441) - F(380) - 70, { arc: .05 });   // measured at frame 380, once the cards have risen
+    await s.click(null, { hold: 70 });                    // frame 441: B12 lights on the plan fragment
+    await s.until(t0, F(447));
+    await s.move(at('[data-back]', 6, 2), F(547) - F(447) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 547: Back to garage, the route closed, B12 framed again
+    await s.move(OUT_END, F(628) - F(547) - 80, { arc: .05 });   // out of the window by frame 628: frames 635–652 are frame 0
+    s.cursor.hide();
+    await s.until(t0, F(653));
+  },
+});
+</script>
+</body>
+</html>
